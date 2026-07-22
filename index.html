@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Suite</title>
+<meta name="description" content="Project command center">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --eye-purple: #6B1A8A;
+  --eye-magenta: #C41E6B;
+  --eye-red: #E63946;
+  --eye-orange: #F4A261;
+  --eye-gold: #E9C46A;
+  --eye-blue: #00B4D8;
+  --eye-cyan: #90E0EF;
+  --tree-neon: #00FF88;
+  --tree-gold: #FFD700;
+  --tree-pink: #FF1493;
+  --nebula-pink: #FF006E;
+  --nebula-blue: #3A86FF;
+  --nebula-cyan: #00F5FF;
+  --quantum-green: #39FF14;
+  --quantum-yellow: #FFFF00;
+  --quantum-cyan: #00FFFF;
+  --quantum-magenta: #FF00FF;
+  --bg-deep: #0A0A0F;
+  --bg-card: #111118;
+  --bg-elevated: #1A1A24;
+  --text-primary: #F0F0F5;
+  --text-secondary: #A0A0B0;
+  --text-muted: #606070;
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-glow: rgba(0,180,216,0.3);
+  --glow-purple: rgba(107,26,138,0.4);
+  --glow-cyan: rgba(0,245,255,0.3);
+  --glow-gold: rgba(233,196,106,0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--eye-purple); border-radius: 3px; }
+
+.bg-mesh {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(107,26,138,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 60% at 80% 20%, rgba(0,180,216,0.1) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 80%, rgba(255,0,110,0.08) 0%, transparent 50%);
+  animation: meshShift 20s ease-in-out infinite alternate;
+}
+@keyframes meshShift {
+  0% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-2%,1%) scale(1.02); }
+  100% { transform: translate(1%,-1%) scale(0.98); }
+}
+
+#particleCanvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 1; pointer-events: none;
+}
+
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; height: 64px;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.nav-logo {
+  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.1rem;
+  background: linear-gradient(135deg, var(--eye-cyan), var(--nebula-pink), var(--eye-gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; letter-spacing: 2px;
+}
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--text-secondary); text-decoration: none;
+  position: relative; padding: 0.5rem 0; transition: color 0.3s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px;
+  background: linear-gradient(90deg, var(--eye-cyan), var(--nebula-pink));
+  transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--text-primary); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  font-family: 'Orbitron', sans-serif; font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 1px; padding: 0.5rem 1.2rem;
+  background: linear-gradient(135deg, var(--eye-purple), var(--nebula-pink));
+  border: none; border-radius: 4px; color: white; cursor: pointer;
+  transition: all 0.3s; text-decoration: none;
+}
+.nav-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(255,0,110,0.4);
+}
+
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 6rem 2rem 4rem; z-index: 2;
+}
+.hero-visual {
+  position: relative; width: 280px; height: 280px; margin-bottom: 2rem;
+}
+.hero-eye {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--eye-purple), var(--nebula-pink), var(--eye-cyan), var(--eye-gold), var(--eye-purple));
+  animation: eyeSpin 8s linear infinite;
+  filter: blur(1px);
+}
+.hero-eye::before {
+  content: ''; position: absolute; inset: 8px; border-radius: 50%;
+  background: var(--bg-deep);
+}
+.hero-eye::after {
+  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle, var(--eye-cyan) 0%, var(--nebula-blue) 40%, var(--eye-purple) 100%);
+  box-shadow: 0 0 40px var(--glow-cyan), 0 0 80px var(--glow-purple);
+  animation: eyePulse 3s ease-in-out infinite;
+}
+@keyframes eyeSpin { to { transform: rotate(360deg); } }
+@keyframes eyePulse {
+  0%,100% { transform: translate(-50%,-50%) scale(1); }
+  50% { transform: translate(-50%,-50%) scale(1.15); }
+}
+.hero-wings {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 400px; height: 200px; pointer-events: none;
+}
+.wing {
+  position: absolute; top: 0; width: 180px; height: 100%;
+  background: linear-gradient(135deg, var(--eye-blue), var(--nebula-blue));
+  opacity: 0.6; filter: blur(2px);
+}
+.wing-left {
+  left: 0; transform-origin: right center;
+  clip-path: polygon(100% 0, 100% 100%, 0 70%, 20% 50%, 0 30%);
+  animation: wingFlapL 4s ease-in-out infinite;
+}
+.wing-right {
+  right: 0; transform-origin: left center;
+  clip-path: polygon(0 0, 0 100%, 100% 70%, 80% 50%, 100% 30%);
+  animation: wingFlapR 4s ease-in-out infinite;
+}
+@keyframes wingFlapL {
+  0%,100% { transform: rotateY(0deg); }
+  50% { transform: rotateY(25deg); }
+}
+@keyframes wingFlapR {
+  0%,100% { transform: rotateY(0deg); }
+  50% { transform: rotateY(-25deg); }
+}
+.hero h1 {
+  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1; margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--text-primary), var(--eye-cyan), var(--nebula-pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-family: 'Space Mono', monospace; font-size: 0.85rem;
+  color: var(--text-secondary); letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.hero-desc {
+  max-width: 600px; font-size: 1.1rem; line-height: 1.7;
+  color: var(--text-secondary); margin-bottom: 2.5rem;
+}
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.btn {
+  font-family: 'Orbitron', sans-serif; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 2px; padding: 0.9rem 2rem; border-radius: 4px;
+  text-decoration: none; transition: all 0.3s; cursor: pointer; border: none;
+  position: relative; overflow: hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--eye-purple), var(--nebula-pink));
+  color: white;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--nebula-pink), var(--eye-purple));
+  opacity: 0; transition: opacity 0.3s;
+}
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255,0,110,0.3);
+}
+.btn-ghost {
+  background: transparent; color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+.btn-ghost:hover {
+  border-color: var(--eye-cyan);
+  box-shadow: 0 0 20px rgba(0,245,255,0.2);
+}
+.btn span { position: relative; z-index: 1; }
+
+.section {
+  position: relative; z-index: 2; padding: 6rem 2rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.section-header {
+  text-align: center; margin-bottom: 4rem;
+}
+.section-tag {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 4px; color: var(--eye-cyan);
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: clamp(1.5rem, 3vw, 2.5rem);
+  margin-bottom: 1rem;
+}
+.section-desc {
+  color: var(--text-secondary); max-width: 600px; margin: 0 auto;
+  font-size: 1rem; line-height: 1.7;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px; overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+.project-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--eye-purple), var(--nebula-pink), var(--eye-cyan));
+  opacity: 0; transition: opacity 0.3s;
+}
+.project-card:hover::before { opacity: 1; }
+.project-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--border-glow);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(107,26,138,0.1);
+}
+.project-img {
+  width: 100%; height: 180px; object-fit: cover;
+  opacity: 0.8; transition: opacity 0.3s;
+}
+.project-card:hover .project-img { opacity: 1; }
+.project-body { padding: 1.5rem; }
+.project-meta {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;
+}
+.project-status {
+  font-family: 'Space Mono', monospace; font-size: 0.6rem;
+  text-transform: uppercase; letter-spacing: 1px; padding: 0.2rem 0.6rem;
+  border-radius: 3px;
+}
+.status-live { background: rgba(0,255,136,0.15); color: var(--tree-neon); border: 1px solid rgba(0,255,136,0.3); }
+.status-beta { background: rgba(0,180,216,0.15); color: var(--eye-cyan); border: 1px solid rgba(0,180,216,0.3); }
+.status-dev { background: rgba(255,0,110,0.15); color: var(--nebula-pink); border: 1px solid rgba(255,0,110,0.3); }
+.status-archived { background: rgba(160,160,176,0.1); color: var(--text-muted); border: 1px solid rgba(160,160,176,0.2); }
+.project-name {
+  font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.project-desc {
+  color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;
+  margin-bottom: 1rem;
+}
+.project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.project-tag {
+  font-family: 'Space Mono', monospace; font-size: 0.6rem;
+  padding: 0.2rem 0.5rem; border-radius: 3px;
+  background: var(--bg-elevated); color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+.project-links { display: flex; gap: 0.75rem; }
+.project-link {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--eye-cyan); text-decoration: none;
+  display: flex; align-items: center; gap: 0.3rem;
+  transition: color 0.3s;
+}
+.project-link:hover { color: var(--nebula-pink); }
+.project-link svg { width: 14px; height: 14px; }
+
+.discord-hub {
+  background: linear-gradient(180deg, var(--bg-card) 0%, rgba(88,101,242,0.05) 100%);
+  border: 1px solid rgba(88,101,242,0.2);
+  border-radius: 16px; padding: 3rem;
+  position: relative; overflow: hidden;
+}
+.discord-hub::before {
+  content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(88,101,242,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.discord-header {
+  display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;
+  position: relative; z-index: 1;
+}
+.discord-icon {
+  width: 64px; height: 64px; border-radius: 16px;
+  background: linear-gradient(135deg, #5865F2, #7289DA);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; flex-shrink: 0;
+}
+.discord-info h3 {
+  font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 0.3rem;
+}
+.discord-info p { color: var(--text-secondary); font-size: 0.9rem; }
+.discord-channels {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem; position: relative; z-index: 1;
+}
+.channel-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 1rem;
+  transition: all 0.3s; cursor: pointer;
+}
+.channel-card:hover {
+  border-color: rgba(88,101,242,0.4);
+  transform: translateX(4px);
+  box-shadow: 0 4px 20px rgba(88,101,242,0.1);
+}
+.channel-header {
+  display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;
+}
+.channel-icon {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--tree-neon); box-shadow: 0 0 8px var(--tree-neon);
+}
+.channel-icon.muted { background: var(--text-muted); box-shadow: none; }
+.channel-name {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem;
+  color: var(--text-primary);
+}
+.channel-desc {
+  font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;
+}
+.channel-count {
+  font-family: 'Space Mono', monospace; font-size: 0.65rem;
+  color: var(--text-muted); margin-top: 0.5rem;
+}
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem; margin: 3rem 0;
+}
+.stat-box {
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 1.5rem; text-align: center;
+  transition: all 0.3s;
+}
+.stat-box:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-4px);
+}
+.stat-number {
+  font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--eye-cyan), var(--nebula-pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label {
+  font-family: 'Space Mono', monospace; font-size: 0.65rem;
+  text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-muted); margin-top: 0.5rem;
+}
+
+.gallery-strip {
+  display: flex; gap: 1rem; overflow-x: auto;
+  padding: 1rem 0; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.gallery-strip::-webkit-scrollbar { height: 4px; }
+.gallery-item {
+  flex: 0 0 280px; height: 180px; border-radius: 12px;
+  overflow: hidden; position: relative; scroll-snap-align: start;
+  border: 1px solid var(--border-subtle);
+}
+.gallery-item img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.5s;
+}
+.gallery-item:hover img { transform: scale(1.1); }
+.gallery-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,10,15,0.9) 0%, transparent 50%);
+  display: flex; align-items: flex-end; padding: 1rem;
+}
+.gallery-title {
+  font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.terminal {
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: 8px; overflow: hidden; margin: 2rem 0;
+}
+.terminal-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem; background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-red { background: #FF5F56; }
+.dot-yellow { background: #FFBD2E; }
+.dot-green { background: #27C93F; }
+.terminal-title {
+  font-family: 'Space Mono', monospace; font-size: 0.7rem;
+  color: var(--text-muted); margin-left: 0.5rem;
+}
+.terminal-body {
+  padding: 1.5rem; font-family: 'Space Mono', monospace;
+  font-size: 0.8rem; line-height: 1.8; color: var(--text-secondary);
+}
+.terminal-body .cmd { color: var(--tree-neon); }
+.terminal-body .output { color: var(--text-muted); }
+.terminal-body .highlight { color: var(--nebula-pink); }
+
+.footer {
+  position: relative; z-index: 2;
+  border-top: 1px solid var(--border-subtle);
+  padding: 3rem 2rem; text-align: center;
+}
+.footer-logo {
+  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.2rem;
+  background: linear-gradient(135deg, var(--eye-cyan), var(--nebula-pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 1rem;
+}
+.footer-links {
+  display: flex; justify-content: center; gap: 2rem;
+  margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.footer-links a {
+  font-family: 'Space Mono', monospace; font-size: 0.75rem;
+  color: var(--text-muted); text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--eye-cyan); }
+.footer-copy {
+  font-family: 'Space Mono', monospace; font-size: 0.65rem;
+  color: var(--text-muted); letter-spacing: 2px;
+}
+
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hero-visual { width: 200px; height: 200px; }
+  .hero-wings { width: 280px; height: 140px; }
+  .wing { width: 120px; }
+  .section { padding: 3rem 1rem; }
+  .discord-hub { padding: 1.5rem; }
+  .discord-header { flex-direction: column; text-align: center; }
+}
+
+.glitch {
+  position: relative;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+}
+.glitch::before {
+  left: 2px; text-shadow: -1px 0 var(--nebula-pink);
+  clip: rect(24px, 550px, 90px, 0);
+  animation: glitch-anim-1 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+  left: -2px; text-shadow: -1px 0 var(--eye-cyan);
+  clip: rect(85px, 550px, 140px, 0);
+  animation: glitch-anim-2 2.5s infinite linear alternate-reverse;
+}
+@keyframes glitch-anim-1 {
+  0% { clip: rect(20px, 9999px, 15px, 0); }
+  20% { clip: rect(80px, 9999px, 70px, 0); }
+  40% { clip: rect(10px, 9999px, 90px, 0); }
+  60% { clip: rect(50px, 9999px, 30px, 0); }
+  80% { clip: rect(90px, 9999px, 60px, 0); }
+  100% { clip: rect(30px, 9999px, 80px, 0); }
+}
+@keyframes glitch-anim-2 {
+  0% { clip: rect(60px, 9999px, 10px, 0); }
+  20% { clip: rect(10px, 9999px, 80px, 0); }
+  40% { clip: rect(70px, 9999px, 20px, 0); }
+  60% { clip: rect(30px, 9999px, 60px, 0); }
+  80% { clip: rect(90px, 9999px, 40px, 0); }
+  100% { clip: rect(50px, 9999px, 90px, 0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: all 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+.reveal.visible {
+  opacity: 1; transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<canvas id="particleCanvas"></canvas>
+
+<nav class="nav">
+  <div class="nav-logo">MASTER SUITE</div>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#discord">Discord</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#terminal">Terminal</a></li>
+  </ul>
+  <a href="https://discord.gg/YQqTumu6uU" target="_blank" rel="noopener noreferrer" class="nav-cta">Join Discord</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-visual">
+    <div class="hero-eye"></div>
+    <div class="hero-wings">
+      <div class="wing wing-left"></div>
+      <div class="wing wing-right"></div>
+    </div>
+  </div>
+  <h1 class="glitch" data-text="MASTER SUITE">MASTER SUITE</h1>
+  <p class="hero-sub">Projects · Discord · Research · OSINT</p>
+  <p class="hero-desc">
+    A centralized command center for all active builds. From war monitoring dashboards 
+    to deep genealogy research, everything lives here. One hub. All projects. Zero friction.
+  </p>
+  <div class="hero-btns">
+    <a href="#projects" class="btn btn-primary"><span>Explore Projects</span></a>
+    <a href="https://discord.gg/YQqTumu6uU" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><span>Discord Hub</span></a>
+  </div>
+</section>
+
+<div class="section" style="padding-top:0;">
+  <div class="stats-row">
+    <div class="stat-box reveal">
+      <div class="stat-number">7</div>
+      <div class="stat-label">Active Projects</div>
+    </div>
+    <div class="stat-box reveal">
+      <div class="stat-number">4</div>
+      <div class="stat-label">Research Lines</div>
+    </div>
+    <div class="stat-box reveal">
+      <div class="stat-number">12</div>
+      <div class="stat-label">Discord Channels</div>
+    </div>
+    <div class="stat-box reveal">
+      <div class="stat-number">∞</div>
+      <div class="stat-label">Vanity Level</div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="projects">
+  <div class="section-header reveal">
+    <p class="section-tag">// Active Builds</p>
+    <h2 class="section-title">Project Grid</h2>
+    <p class="section-desc">Every repo, every deployment, every line of code. Tracked and linked.</p>
+  </div>
+  <div class="project-grid">
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=300&fit=crop" alt="Flashpoint">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-live">Live</span>
+        </div>
+        <h3 class="project-name">Flashpoint</h3>
+        <p class="project-desc">War & economics monitoring dashboard. Real-time conflict tracking, economic indicators, and geopolitical heatmaps.</p>
+        <div class="project-tags">
+          <span class="project-tag">Dashboard</span>
+          <span class="project-tag">OSINT</span>
+          <span class="project-tag">Cloudflare</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?w=600&h=300&fit=crop" alt="DABDADDY">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-live">Live</span>
+        </div>
+        <h3 class="project-name">DABDADDY</h3>
+        <p class="project-desc">The Ultimate Dab Timer. Precision timing for concentrate culture. Branded, deployed, and running smooth.</p>
+        <div class="project-tags">
+          <span class="project-tag">Timer</span>
+          <span class="project-tag">Branded</span>
+          <span class="project-tag">Vanity</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=600&h=300&fit=crop" alt="Genealogy">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-beta">Beta</span>
+        </div>
+        <h3 class="project-name">Family Index</h3>
+        <p class="project-desc">Interactive multi-century genealogy. Military records, census data, and full regional lineage. Deep research mode.</p>
+        <div class="project-tags">
+          <span class="project-tag">Genealogy</span>
+          <span class="project-tag">History</span>
+          <span class="project-tag">Interactive</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&h=300&fit=crop" alt="OSINT">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-dev">Dev</span>
+        </div>
+        <h3 class="project-name">OSINT Toolkit</h3>
+        <p class="project-desc">Bulk subnet mapping, IP reverse search, ALPR data analysis. Educational purposes only. Fully functional.</p>
+        <div class="project-tags">
+          <span class="project-tag">OSINT</span>
+          <span class="project-tag">Security</span>
+          <span class="project-tag">Network</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1614680376593-902f74cf0d41?w=600&h=300&fit=crop" alt="Discord Bot">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-dev">Dev</span>
+        </div>
+        <h3 class="project-name">Discord Bot</h3>
+        <p class="project-desc">Moderation, music playback, and prompt integration. Custom commands for the server ecosystem.</p>
+        <div class="project-tags">
+          <span class="project-tag">Discord</span>
+          <span class="project-tag">Bot</span>
+          <span class="project-tag">Node.js</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <img class="project-img" src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&h=300&fit=crop" alt="Telegram Store">
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="project-status status-archived">Archived</span>
+        </div>
+        <h3 class="project-name">Telegram E-Commerce</h3>
+        <p class="project-desc">Bot-driven storefront with workflow automation. Floral industry integration. On hold.</p>
+        <div class="project-tags">
+          <span class="project-tag">Telegram</span>
+          <span class="project-tag">E-Commerce</span>
+          <span class="project-tag">Automation</span>
+        </div>
+        <div class="project-links">
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Deploy
+          </a>
+          <a href="#" class="project-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="discord">
+  <div class="section-header reveal">
+    <p class="section-tag">// Community</p>
+    <h2 class="section-title">Discord Hub</h2>
+    <p class="section-desc">The central nervous system. All projects, all discussion, all chaos. Organized.</p>
+  </div>
+  <div class="discord-hub reveal">
+    <div class="discord-header">
+      <div class="discord-icon">🎮</div>
+      <div class="discord-info">
+        <h3>Private Server</h3>
+        <p>Projects, research, OSINT, and general discussion. Invite-only.</p>
+      </div>
+    </div>
+    <div class="discord-channels">
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon"></div>
+          <span class="channel-name">#general</span>
+        </div>
+        <p class="channel-desc">Main chat. Drop links, memes, whatever.</p>
+        <p class="channel-count">Active</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon"></div>
+          <span class="channel-name">#project-updates</span>
+        </div>
+        <p class="channel-desc">Deploy notifications, build logs, status pings.</p>
+        <p class="channel-count">Active</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon"></div>
+          <span class="channel-name">#genealogy</span>
+        </div>
+        <p class="channel-desc">Family history deep dives and record searches.</p>
+        <p class="channel-count">Active</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon"></div>
+          <span class="channel-name">#osint-tools</span>
+        </div>
+        <p class="channel-desc">Security research, network tools, data analysis.</p>
+        <p class="channel-count">Active</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon"></div>
+          <span class="channel-name">#mycology</span>
+        </div>
+        <p class="channel-desc">Cultivation, hybrids, and research discussion.</p>
+        <p class="channel-count">Active</p>
+      </div>
+      <div class="channel-card">
+        <div class="channel-header">
+          <div class="channel-icon muted"></div>
+          <span class="channel-name">#voice-general</span>
+        </div>
+        <p class="channel-desc">Voice chat for the crew.</p>
+        <p class="channel-count">0 active</p>
+      </div>
+    </div>
+    <div style="margin-top:2rem; text-align:center;">
+      <a href="https://discord.gg/YQqTumu6uU" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-block;"><span>Join the Server</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="section-header reveal">
+    <p class="section-tag">// Visual Identity</p>
+    <h2 class="section-title">Vanity Gallery</h2>
+    <p class="section-desc">The aesthetic DNA. These images define the color palette and energy of every build.</p>
+  </div>
+  <div class="gallery-strip reveal">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=600&h=400&fit=crop" alt="Flying Eye">
+      <div class="gallery-overlay">
+        <span class="gallery-title">The All-Seeing Eye</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=400&fit=crop" alt="Tree Spirit">
+      <div class="gallery-overlay">
+        <span class="gallery-title">Consciousness Tree</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&h=400&fit=crop" alt="Nebula">
+      <div class="gallery-overlay">
+        <span class="gallery-title">Quantum Nebula</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=600&h=400&fit=crop" alt="Rings">
+      <div class="gallery-overlay">
+        <span class="gallery-title">Energy Portal</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&h=400&fit=crop" alt="Qubit">
+      <div class="gallery-overlay">
+        <span class="gallery-title">Qubit Grid</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="terminal">
+  <div class="section-header reveal">
+    <p class="section-tag">// System Status</p>
+    <h2 class="section-title">Live Terminal</h2>
+    <p class="section-desc">Current operations and next actions. Always moving.</p>
+  </div>
+  <div class="terminal reveal">
+    <div class="terminal-header">
+      <div class="terminal-dot dot-red"></div>
+      <div class="terminal-dot dot-yellow"></div>
+      <div class="terminal-dot dot-green"></div>
+      <span class="terminal-title">user@master-suite:~</span>
+    </div>
+    <div class="terminal-body">
+      <span class="cmd">$ git status</span><br>
+      <span class="output">On branch main<br>Your branch is up to date with 'origin/main'.<br><br>Changes not staged for commit:<br>&nbsp;&nbsp;(use "git add &lt;file&gt;..." to update what will be committed)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;modified:&nbsp;&nbsp;index.html<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;modified:&nbsp;&nbsp;flashpoint/dashboard.js<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;modified:&nbsp;&nbsp;genealogy/records.json<br><br>no changes added to commit</span><br><br>
+      <span class="cmd">$ ./deploy.sh --env=production</span><br>
+      <span class="output">[INFO] Building static assets...<br>[INFO] Optimizing images...<br>[OK] Cloudflare Pages deployment triggered<br>[OK] <span class="highlight">https://[REDACTED].pages.dev</span> updated</span><br><br>
+      <span class="cmd">$ echo $NEXT_ACTION</span><br>
+      <span class="output">Contact family member for service record details<br>Submit archival request for military records<br>Verify birth records in target date range<br>Search veteran affairs records 1970-1980<br>Deploy research dashboard v2</span><br><br>
+      <span class="cmd">$ _</span><span class="highlight" style="animation:blink 1s infinite;">▌</span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-logo">MASTER SUITE</div>
+  <div class="footer-links">
+    <a href="#">GitHub</a>
+    <a href="https://discord.gg/YQqTumu6uU" target="_blank" rel="noopener noreferrer">Discord</a>
+    <a href="#">Cloudflare</a>
+    <a href="#">Netlify</a>
+  </div>
+  <p class="footer-copy">BUILT WITH CHAOS AND CAFFEINE · 2026</p>
+</footer>
+
+<script>
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let w, h;
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * w;
+    this.y = Math.random() * h;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.size = Math.random() * 2 + 0.5;
+    this.hue = Math.random() > 0.5 ? 280 + Math.random() * 60 : 180 + Math.random() * 60;
+    this.alpha = Math.random() * 0.5 + 0.1;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > w) this.vx *= -1;
+    if (this.y < 0 || this.y > h) this.vy *= -1;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${this.hue}, 80%, 60%, ${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, w, h);
+  particles.forEach(p => { p.update(); p.draw(); });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,180,216,${0.08 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.nav');
+  const currentScroll = window.pageYOffset;
+  if (currentScroll > 100) {
+    nav.style.background = 'rgba(10,10,15,0.95)';
+  } else {
+    nav.style.background = 'rgba(10,10,15,0.85)';
+  }
+  lastScroll = currentScroll;
+});
+</script>
+
+</body>
+</html>
